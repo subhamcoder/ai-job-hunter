@@ -1,0 +1,29 @@
+# Core agent framework
+crewai>=0.80.0
+
+# Web scraping
+crawl4ai>=0.4.0
+
+# Browser automation (direct Playwright - compatible with Python 3.10)
+playwright>=1.44.0
+
+# Gemini LLM & embeddings
+google-generativeai>=0.8.0
+langchain-google-genai>=2.0.0
+
+# PDF resume parsing
+PyMuPDF>=1.24.0
+
+# API server
+fastapi>=0.115.0
+uvicorn>=0.30.0
+
+# Utilities
+python-dotenv>=1.0.0
+requests>=2.32.0
+numpy>=1.26.0
+
+# Database — sqlite3 is Python built-in, NO install needed.
+# It is included with every Python installation (3.x).
+# aiosqlite is optional if you want async SQLite access in future.
+# aiosqlite>=0.20.0

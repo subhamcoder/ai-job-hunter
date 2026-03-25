@@ -1,0 +1,254 @@
+{
+  "name": "AI Job Hunting Bot (V3 HyperAPI)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {}
+          ]
+        }
+      },
+      "name": "Schedule (9 AM Daily)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "position": [
+        -208,
+        112
+      ],
+      "typeVersion": 1.1,
+      "id": "636a5023-f8de-42fc-af29-f13cf3043d92"
+    },
+    {
+      "parameters": {
+        "url": "http://127.0.0.1:8000/run-linkedin",
+        "options": {}
+      },
+      "name": "Scrape LinkedIn",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        0,
+        0
+      ],
+      "typeVersion": 4.1,
+      "id": "89e69906-3aee-44f3-b395-edca7c0fcd76"
+    },
+    {
+      "parameters": {
+        "url": "http://127.0.0.1:8000/run-naukri",
+        "options": {}
+      },
+      "name": "Scrape Naukri",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        0,
+        208
+      ],
+      "typeVersion": 4.1,
+      "id": "73d85eb2-2ffe-4986-b754-499d764ca111"
+    },
+    {
+      "parameters": {
+        "url": "http://127.0.0.1:8000/run-matcher",
+        "options": {}
+      },
+      "name": "AI Matcher (CrewAI)",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        208,
+        112
+      ],
+      "typeVersion": 4.1,
+      "id": "127d2c53-98f1-4acd-9364-a7ee8daa9b35"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8000/notify-shortlist",
+        "options": {}
+      },
+      "name": "Send Telegram Interactive Cards",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        448,
+        112
+      ],
+      "typeVersion": 4.1,
+      "id": "fff4bc9d-1780-402b-93d5-84b039d6d90e"
+    },
+    {
+      "parameters": {
+        "updates": [
+          "callback_query"
+        ],
+        "additionalFields": {}
+      },
+      "name": "Telegram Callback Listener",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "position": [
+        -208,
+        512
+      ],
+      "typeVersion": 1.1,
+      "id": "e18705a0-39b6-4ce4-a0c4-8c91a013858c",
+      "webhookId": "b2936b6c-ccb1-4608-baa8-81dfe68c416e",
+      "credentials": {
+        "telegramApi": {
+          "id": "nhd2Lx54U2aO6iIG",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.callback_query.data }}",
+              "operation": "startsWith",
+              "value2": "apply_"
+            }
+          ]
+        }
+      },
+      "name": "Check if Apply Clicked",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        32,
+        512
+      ],
+      "typeVersion": 1,
+      "id": "6e0ea93c-6a6b-4d9c-a9e8-8ba110a8c5ef"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=http://127.0.0.1:8000/approve-single-job?job_index={{ $json.callback_query.data.split('_')[1] }}",
+        "options": {}
+      },
+      "name": "Save Approval via API",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        272,
+        480
+      ],
+      "typeVersion": 4.1,
+      "id": "58af93bc-ec9e-4220-96e7-44b64ac53cf7"
+    },
+    {
+      "parameters": {
+        "url": "http://127.0.0.1:8000/run-applier-agent",
+        "options": {}
+      },
+      "name": "Trigger Hidden Chrome Apply",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        512,
+        480
+      ],
+      "typeVersion": 4.1,
+      "id": "5ddc8681-cd10-44c4-bb93-8fc64c14528a"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule (9 AM Daily)": {
+      "main": [
+        [
+          {
+            "node": "Scrape LinkedIn",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Scrape Naukri",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Scrape LinkedIn": {
+      "main": [
+        [
+          {
+            "node": "AI Matcher (CrewAI)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Scrape Naukri": {
+      "main": [
+        [
+          {
+            "node": "AI Matcher (CrewAI)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Matcher (CrewAI)": {
+      "main": [
+        [
+          {
+            "node": "Send Telegram Interactive Cards",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Callback Listener": {
+      "main": [
+        [
+          {
+            "node": "Check if Apply Clicked",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check if Apply Clicked": {
+      "main": [
+        [
+          {
+            "node": "Save Approval via API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Approval via API": {
+      "main": [
+        [
+          {
+            "node": "Trigger Hidden Chrome Apply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Trigger Hidden Chrome Apply": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "311418eb-a395-4254-9d85-e9c6c9235ed4",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "50a24e6826d9b514355c7e445560404951af04c86d816bae34d7511c5465aec9"
+  },
+  "id": "AMRcQ2gTTOXdN4jf",
+  "tags": []
+}

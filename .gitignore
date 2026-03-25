@@ -1,0 +1,41 @@
+# Virtual environment
+mt5env/
+
+# Secrets
+.env
+
+# Runtime data (personal — never commit)
+data/
+job_bot/data/
+job_bot/.n8n/
+
+# Tunnels
+cloudflared.exe
+job_bot/cloudflared.exe
+
+# Python cache
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+
+# Distribution
+*.egg-info/
+dist/
+build/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# n8n local data (the workflow JSON is committed, not this)
+.n8n/
+
+# IDE
+.vscode/settings.json
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
